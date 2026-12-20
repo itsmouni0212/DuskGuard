@@ -147,3 +147,159 @@ Weather requests use latitude and longitude:
 
 ## Engineering decisions
 
+We made several deliberate choices while building the MVP.
+
+**Explicit help requests take priority.** A traveller should be able to request help directly rather than having to wait for a missed check-in.
+
+**A missed check-in is not a danger prediction.** The backend distinguishes an overdue journey from an explicitly requested emergency.
+
+**Weather scores should be explainable.** The caution score uses identifiable environmental factors instead of presenting an opaque number as a safety prediction.
+
+**Location should have context.** The application stores the latest submitted coordinates, making the freshness of location information important.
+
+**The backend owns journey state.** Check-in, completion, and escalation transitions are handled through API logic rather than relying exclusively on frontend behaviour.
+
+These decisions shaped the MVP more than adding features simply for the sake of a longer feature list.
+
+---
+
+## Running the backend locally
+
+### Prerequisites
+
+- Node.js 22
+- npm
+- Docker
+- AWS CLI
+- AWS SAM CLI
+- LocalStack
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd DuskGuard
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure local development credentials
+
+For local AWS emulation, configure dummy credentials in PowerShell:
+
+```powershell
+$env:AWS_ACCESS_KEY_ID = "test"
+$env:AWS_SECRET_ACCESS_KEY = "test"
+$env:AWS_DEFAULT_REGION = "ap-south-1"
+```
+
+### 4. Start LocalStack
+
+Run LocalStack with its DynamoDB service available at port `4566`.
+
+Ensure the `DuskGuardJourneys` table exists in the `ap-south-1` region.
+
+### 5. Build the backend
+
+```bash
+sam build
+```
+
+### 6. Start the local API
+
+```bash
+sam local start-api --region ap-south-1 --host 0.0.0.0 --port 3000
+```
+
+### 7. Verify the service
+
+```bash
+curl http://localhost:3000/health
+```
+
+The health endpoint should return the service status and storage information.
+
+---
+
+## Project structure
+
+```text
+DuskGuard/
+│
+├── frontend/                  # Web application
+│
+├── src/
+│   └── handlers/
+│       └── app.mjs            # Main API handler
+│
+├── __tests__/                 # Unit tests
+├── events/                    # Sample invocation events
+│
+├── template.yaml              # AWS SAM infrastructure
+├── package.json               # Dependencies and scripts
+├── package-lock.json
+├── samconfig.toml
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Current scope and limitations
+
+We believe a technical project is stronger when its boundaries are as clear as its capabilities.
+
+DuskGuard is currently a hackathon MVP. Its implementation has the following limitations:
+
+- **Local infrastructure:** The demonstrated backend uses AWS SAM and LocalStack for local AWS service emulation. It is not a production AWS cloud deployment.
+- **Location tracking:** Location updates depend on the frontend submitting coordinates. Continuous background GPS tracking is not guaranteed.
+- **Automated scheduling:** The current backend evaluates check-in status through API requests; a production background scheduler is not configured.
+- **External notifications:** Help requests and escalation are recorded in the application. SMS and voice delivery are not integrated.
+- **Security:** Production authentication, authorization, and trusted-contact access controls remain future work.
+- **Weather scoring:** The caution score is a transparent heuristic, not a clinically or statistically validated measure of personal danger. Visibility is not directly measured by the current weather endpoint.
+
+These are important next steps for taking the prototype towards a production-ready service.
+
+## What's next
+
+Our next priorities are:
+
+- Secure traveller and trusted-contact authentication.
+- Reliable background location updates with explicit consent.
+- Automated check-in monitoring and escalation.
+- SMS and voice notification integrations.
+- Production AWS deployment, monitoring, and error handling.
+- Stronger privacy, retention, and data-deletion controls.
+
+---
+
+## The team behind DuskGuard
+
+Built collaboratively for a hackathon, with a focus on turning a real-world problem into a working application.
+
+### Mounika Avuluri — Backend Development & AWS Integration
+
+- Designed and implemented the backend API and core journey workflows.
+- Developed journey creation, retrieval, location update, check-in, and extension operations.
+- Implemented overdue check-in evaluation and help-request/escalation workflows.
+- Integrated DynamoDB-compatible persistence for journey state.
+- Integrated Open-Meteo weather data and the environmental caution-scoring logic.
+- Set up and tested the local serverless environment using AWS SAM, Docker, and LocalStack.
+- Worked on backend validation, API testing, and frontend-backend connectivity.
+
+### Charitha Kongara — Frontend Development
+
+- Developed the DuskGuard web application and traveller-facing interface.
+- Worked on the journey experience, status presentation, and user interactions.
+- Integrated the frontend with the backend API.
+- Worked on presenting journey updates and help-request information through the application interface.
+
+**Together, we built DuskGuard around one simple belief: getting home safely should never feel like a journey taken alone.**
+
+---
+
+*DuskGuard — Get home through the fog. Someone is looking out for you.*
