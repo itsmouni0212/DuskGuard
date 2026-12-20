@@ -1,0 +1,10 @@
+{
+  "name": "duskguard-api",
+  "description": "Serverless backend for DuskGuard, a winter commute safety companion",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.398.0",
+    "@aws-sdk/lib-dynamodb": "^3.398.0"
+  }
+}

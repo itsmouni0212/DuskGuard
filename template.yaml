@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: DuskGuard winter commute safety companion API
+
+Resources:
+  DuskGuardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/app.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - x86_64
+      MemorySize: 256
+      Timeout: 15
+      Environment:
+        Variables:
+          JOURNEYS_TABLE: DuskGuardJourneys
+          LOCALSTACK_ENDPOINT: http://host.docker.internal:4566
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref JourneysTable
+      Events:
+        ApiRoot:
+          Type: Api
+          Properties:
+            Path: /
+            Method: ANY
+        ApiProxy:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+  JourneysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: DuskGuardJourneys
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: journeyId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: journeyId
+          KeyType: HASH
+
+Outputs:
+  ApiEndpoint:
+    Description: DuskGuard API endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
+  JourneysTableName:
+    Description: DynamoDB journeys table
+    Value: !Ref JourneysTable
+
+
